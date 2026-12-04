@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Malabar Black Pepper (HS 090411) — Export Business Model</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #fdfbf7;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --band: #f59e0b;
+      --band-soft: #fef3c7;
+      --leaf: #15803d;
+      --leaf-soft: #dcfce7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --line: #e7e5e4;
+    }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+    h1, h2, h3, .display { font-family: 'Fraunces', Georgia, serif; letter-spacing: -0.02em; }
+    .hero-band { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-bottom: 2px solid #d97706; }
+    .export-label {
+      background: #ffffff;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 7px 7px 0 rgba(28, 25, 23, 0.18);
+      transition: transform 0.18s ease;
+    }
+    .export-label.pop { transform: rotate(-0.5deg) scale(1.01); }
+    .gi-stamp {
+      width: 82px; height: 82px; border-radius: 50%;
+      border: 3px solid var(--leaf); color: var(--leaf);
+      transform: rotate(-11deg); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      font-size: 9px; font-weight: 800; line-height: 1.15; flex-shrink: 0;
+    }
+    .tab-pill {
+      border: 2px solid var(--line); background: #fff; border-radius: 999px;
+      padding: 8px 16px; font-size: 14px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 8px; transition: all 0.15s;
+    }
+    .tab-pill .num {
+      width: 24px; height: 24px; border-radius: 50%; background: var(--band-soft);
+      color: #92400e; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800;
+    }
+    .tab-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .tab-pill.active .num { background: var(--band); color: var(--ink); }
+    .card { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 22px; }
+    .card-sun { background: #fffbeb; border-color: #fde68a; }
+    .card-leaf { background: #f0fdf4; border-color: #bbf7d0; }
+    .card-red { background: #fef2f2; border-color: #fecaca; }
+    .preset-btn { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
+    .preset-btn.active { background: var(--leaf); color: #fff; border-color: var(--leaf); }
+    .mk-btn { border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 14px; text-align: left; font-size: 14px; font-weight: 600; transition: all 0.15s; }
+    .mk-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    input[type="range"] { accent-color: #15803d; cursor: pointer; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HERO BAND + PERSISTENT EXPORT LABEL -->
+  <header class="hero-band py-8 px-5">
+    <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center">
+      <!-- Left Intro -->
+      <div class="lg:col-span-5 space-y-4">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-900/10 text-amber-950 text-xs font-bold uppercase tracking-wider">
+          MBA Trade Analytics · Export Business Model
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900 leading-tight">
+          Malabar Black Pepper: an export plan you can play with
+        </h1>
+        <p class="text-base text-stone-800 leading-relaxed">
+          Move any slider across the six steps—market weights, weekly FCL containers, selling price, or unit costs—and watch the shipment label, break-even volume, and stress tests recalculate live.
+        </p>
+        <p class="text-xs text-stone-700">
+          Verified Trade Data: ITC Trade Map (HS 090411, 2025) &amp; ITC MacMap (2026) · Costs &amp; capacity are explicit editable assumptions.
+        </p>
+        <div class="pt-1">
+          <button onclick="resetPlan()" class="px-5 py-2.5 rounded-full border-2 border-stone-900 bg-white hover:bg-stone-900 hover:text-white text-sm font-bold transition">
+            Reset to base plan
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Persistent Summary Label -->
+      <div class="lg:col-span-7">
+        <div id="exportLabel" class="export-label p-5 sm:p-6" aria-live="polite">
+          <div class="flex items-start justify-between gap-4 pb-4 border-b-2 border-dashed border-stone-300">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">Export plan · Year 1 shipment label</div>
+              <div class="display text-2xl font-extrabold text-stone-900 mt-0.5">Malabar Garbled Pepper (TGSEB)</div>
+              <div class="text-xs text-stone-600 mt-1">HS 0904.11 · India ITC-HS 0904.11.30 · 20 MT / 20-ft FCL container</div>
+            </div>
+            <div class="gi-stamp">
+              <span>SPICES BOARD</span>
+              <span class="text-[11px] my-0.5">MALABAR</span>
+              <span>HS 090411</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4">
+            <div>
+              <div class="text-[11px] uppercase font-semibold text-stone-500">Ship to</div>
+              <div id="lblMarket" class="text-base font-extrabold text-stone-900 mt-0.5">United States</div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase font-semibold text-stone-500">Edge (RCA · UV prem.)</div>
+              <div id="lblEdge" class="text-base font-extrabold text-emerald-700 mt-0.5">1.33 · +11.6%</div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase font-semibold text-stone-500">Volume this year</div>
+              <div id="lblVol" class="text-base font-extrabold text-stone-900 mt-0.5">800 MT</div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase font-semibold text-stone-500">Export revenue</div>
+              <div id="lblRev" class="text-base font-extrabold text-stone-900 mt-0.5">$6.33M</div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase font-semibold text-stone-500">Profit (base case)</div>
+              <div id="lblProfit" class="text-2xl font-extrabold text-emerald-700 mt-0.5">+$558K</div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase font-semibold text-stone-500">Break-even</div>
+              <div id="lblBE" class="text-base font-extrabold text-stone-900 mt-0.5">357 MT</div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase font-semibold text-stone-500">Worst-case profit</div>
+              <div id="lblWorst" class="text-base font-extrabold text-red-700 mt-0.5">-$355K</div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase font-semibold text-stone-500">Ready for border</div>
+              <div id="lblReady" class="text-base font-extrabold text-stone-900 mt-0.5">0%</div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="lblViability" class="font-bold text-emerald-700">Status: Profitable &amp; Within Sourcing Capacity (66.7% of 1,200 MT)</span>
+            <span class="text-stone-500">Total VC: <strong id="lblVC">$5.32M</strong> · Fixed: <strong id="lblFC">$450K</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKING SECTION -->
+  <main class="max-w-7xl mx-auto w-full px-5 py-7 flex-1">
+    <!-- 6-Step Pill Stepper -->
+    <nav class="flex flex-wrap gap-2.5 mb-6" aria-label="Six steps">
+      <button onclick="setStep(1)" id="tab1" class="tab-pill active"><span class="num">1</span> Product &amp; code</button>
+      <button onclick="setStep(2)" id="tab2" class="tab-pill"><span class="num">2</span> Prove the edge</button>
+      <button onclick="setStep(3)" id="tab3" class="tab-pill"><span class="num">3</span> Pick the market</button>
+      <button onclick="setStep(4)" id="tab4" class="tab-pill"><span class="num">4</span> How much</button>
+      <button onclick="setStep(5)" id="tab5" class="tab-pill"><span class="num">5</span> Money &amp; risk</button>
+      <button onclick="setStep(6)" id="tab6" class="tab-pill"><span class="num">6</span> Can we get in?</button>
+    </nav>
+
+    <!-- STEP 1: PRODUCT & CODE -->
+    <section id="panel1" class="step-panel grid md:grid-cols-2 gap-6">
+      <div class="card">
+        <h2 class="text-xl font-bold mb-1">The HS code ladder</h2>
+        <p class="text-sm text-stone-600 mb-5">Every customs portal tracks whole black pepper under 6-digit HS 0904.11, with national 8-digit extensions for specific grades.</p>
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+            <span class="font-extrabold text-amber-900 mr-2">09</span>
+            <span class="text-sm font-medium">Coffee, tea, mat&eacute; and spices · <em>chapter</em></span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 ml-4 sm:ml-6">
+            <span class="font-extrabold text-amber-900 mr-2">0904</span>
+            <span class="text-sm font-medium">Pepper of genus <em>Piper</em>; dried/crushed <em>Capsicum</em> · <em>heading</em></span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 ml-8 sm:ml-12">
+            <span class="font-extrabold text-emerald-900 mr-2">0904.11</span>
+            <span class="text-sm font-semibold">Pepper of genus <em>Piper</em>, neither crushed nor ground · <em>global 6-digit standard (Trade Map, MacMap)</em></span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-stone-900 text-white ml-12 sm:ml-16">
+            <span class="font-extrabold text-amber-400 mr-2">0904.11.30</span>
+            <span class="text-sm font-medium">Black pepper, garbled · <em>India ITC-HS primary grade (US HTS 0904.11.0020)</em></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-sun flex flex-col justify-between space-y-4">
+        <div>
+          <h2 class="text-xl font-bold mb-2">What exactly are we exporting?</h2>
+          <p class="text-sm text-stone-800 leading-relaxed mb-3">
+            <strong>Indian Malabar &amp; Tellicherry Garbled Extra Bold (TGSEB) whole black pepper</strong> harvested in Kerala (Idukki &amp; Wayanad) and Karnataka. Unlike ground pepper (<strong>HS 0904.12</strong>), whole peppercorns retain volatile piperine and essential oils longer and fit directly into industrial steam-sterilized spice supply chains.
+          </p>
+          <p class="text-sm text-stone-800 leading-relaxed">
+            <strong>Classification Check:</strong> 6-digit <strong>090411</strong> is the verified primary code (excluding 090412 crushed/ground and 090421/22 chillies). Note that India is a net importer of bulk 090411 ($244.9M imports vs $60.0M exports in 2025) because domestic extractors process cheaper origins into oleoresins—making <strong>premium whole-pepper export</strong> our exact niche.
+          </p>
+        </div>
+        <div class="p-3 rounded-lg bg-white/80 border border-amber-200 text-xs text-stone-700">
+          <strong>2025 Trade Snapshot (ITC Trade Map):</strong> World Exports = $2,568.83M (362,587 MT) · India Exports = $60.03M (7,856 MT) · India Rank = #6 globally (2.34% share).
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: PROVE THE EDGE -->
+    <section id="panel2" class="step-panel hidden space-y-6">
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="card">
+          <h2 class="text-xl font-bold mb-1">Revealed Comparative Advantage (RCA)</h2>
+          <p class="text-sm text-stone-600 mb-4">Balassa RCA using 2025 ITC Trade Map Direct Data. Values &gt; 1.0 confirm comparative advantage.</p>
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-sm font-semibold mb-1">
+                <span>India share of world HS 090411 exports (%)</span>
+                <span id="rcaProdVal" class="text-emerald-700">2.34%</span>
+              </div>
+              <input type="range" id="rcaProd" min="0.5" max="10" step="0.01" value="2.34" oninput="recalcAll()" class="w-full" />
+              <div class="text-xs text-stone-500">2025 Actual: $60,034 kUSD / $2,568,826 kUSD = 2.34%</div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-semibold mb-1">
+                <span>India share of world all-product exports (%)</span>
+                <span id="rcaAllVal" class="text-stone-800">1.75%</span>
+              </div>
+              <input type="range" id="rcaAll" min="0.5" max="5" step="0.01" value="1.75" oninput="recalcAll()" class="w-full" />
+              <div class="text-xs text-stone-500">2025 Actual: $446.55B / $25,470.87B = 1.75%</div>
+            </div>
+            <div class="p-4 rounded-xl bg-stone-100 flex items-center justify-between">
+              <span class="text-sm font-semibold">Calculated Balassa RCA:</span>
+              <span id="rcaResult" class="display text-2xl font-extrabold text-emerald-700">1.33 (Edge)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-leaf flex flex-col justify-between">
+          <div>
+            <h2 class="text-xl font-bold mb-1">Quality-led price premium</h2>
+            <p class="text-sm text-stone-700 mb-3">
+              India exported HS 090411 at <strong>$7,642/MT</strong> in 2025 vs. the World average of <strong>$7,085/MT</strong> (+7.9% premium). Linked to your Step 4 target selling price:
+            </p>
+            <div class="text-sm text-stone-700">Target Price (<span id="edgePriceRead">$7,910/MT</span>) vs. World Avg ($7,085/MT):</div>
+            <div id="edgePremHuge" class="display text-4xl font-extrabold text-emerald-700 my-2">+11.6%</div>
+          </div>
+          <p class="text-xs text-stone-600">
+            Viet Nam ($7,499/MT), Indonesia ($6,942/MT), and Brazil ($6,217/MT) dominate volume; India competes on Malabar/TGSEB aroma, density, and bold berry size.
+          </p>
+        </div>
+      </div>
+
+      <!-- Rival Exporters: Finger-Kreinin Export Similarity -->
+      <div class="card">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xl font-bold">Top Rival Exporters (Finger-Kreinin Export Similarity Index)</h2>
+            <p class="text-sm text-stone-600">Computed across all 2025 destination market shares: S(India, j) = &Sigma; min(s_India,m , s_j,m) &times; 100</p>
+          </div>
+        </div>
+        <div class="grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-stone-100 text-stone-700">
+                <tr>
+                  <th class="p-2.5">Rival Rank</th>
+                  <th class="p-2.5">Exporter</th>
+                  <th class="p-2.5">2025 Exports</th>
+                  <th class="p-2.5">World Share</th>
+                  <th class="p-2.5">Unit Value</th>
+                  <th class="p-2.5">Finger-Kreinin ESI</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-200">
+                <tr class="bg-amber-50/60 font-semibold"><td class="p-2.5">#1 Rival</td><td class="p-2.5">Viet Nam</td><td class="p-2.5">$1,219.9M</td><td class="p-2.5">47.49%</td><td class="p-2.5">$7,499/MT</td><td class="p-2.5 text-amber-800">52.04%</td></tr>
+                <tr class="bg-amber-50/40 font-semibold"><td class="p-2.5">#2 Rival</td><td class="p-2.5">Indonesia</td><td class="p-2.5">$234.9M</td><td class="p-2.5">9.14%</td><td class="p-2.5">$6,942/MT</td><td class="p-2.5 text-amber-800">31.55%</td></tr>
+                <tr class="bg-amber-50/30 font-semibold"><td class="p-2.5">#3 Rival</td><td class="p-2.5">Brazil</td><td class="p-2.5">$509.1M</td><td class="p-2.5">19.82%</td><td class="p-2.5">$6,217/MT</td><td class="p-2.5 text-amber-800">20.41%</td></tr>
+                <tr><td class="p-2.5">#4</td><td class="p-2.5">Sri Lanka</td><td class="p-2.5">$98.9M</td><td class="p-2.5">3.85%</td><td class="p-2.5">$7,814/MT</td><td class="p-2.5">15.19%</td></tr>
+                <tr><td class="p-2.5">#5</td><td class="p-2.5">Germany (Re-exporter)</td><td class="p-2.5">$76.1M</td><td class="p-2.5">2.96%</td><td class="p-2.5">$8,448/MT</td><td class="p-2.5">14.93%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="lg:col-span-5 h-52"><canvas id="esiChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: PICK THE MARKET -->
+    <section id="panel3" class="step-panel hidden space-y-6">
+      <div class="card">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-bold">Weighted Market Selection Scorecard (2025)</h2>
+            <p class="text-sm text-stone-600">Min-Max normalized (0–100) across five shortlisted importing markets. Adjust weights or test presets below.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="applyPreset('base', this)" class="preset-btn active">Base (35/25/20/20)</button>
+            <button onclick="applyPreset('size', this)" class="preset-btn">Size-Seeker (50/20/15/15)</button>
+            <button onclick="applyPreset('growth', this)" class="preset-btn">Growth &amp; UV (20/35/30/15)</button>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-12 gap-6 items-start">
+          <!-- Sliders -->
+          <div class="md:col-span-5 space-y-3 bg-stone-50 p-4 rounded-xl border border-stone-200">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-stone-500">Criteria Weights (Auto-normalized)</h3>
+            <div>
+              <div class="flex justify-between text-sm font-semibold"><span>Import Market Size</span><span id="wSizeTxt">35%</span></div>
+              <input type="range" id="wSize" min="0" max="80" step="5" value="35" oninput="recalcAll()" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-semibold"><span>5-Year Growth (2021–25)</span><span id="wGrowthTxt">25%</span></div>
+              <input type="range" id="wGrowth" min="0" max="80" step="5" value="25" oninput="recalcAll()" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-semibold"><span>Import Unit Value ($/MT)</span><span id="wUvTxt">20%</span></div>
+              <input type="range" id="wUv" min="0" max="80" step="5" value="20" oninput="recalcAll()" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-semibold"><span>India Existing Share (%)</span><span id="wShareTxt">20%</span></div>
+              <input type="range" id="wShare" min="0" max="80" step="5" value="20" oninput="recalcAll()" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Ranked Bars -->
+          <div class="md:col-span-7 space-y-3">
+            <h3 id="winHeadline" class="text-lg font-bold text-emerald-800">United States ranks #1 with 79.8 / 100</h3>
+            <div id="scoreBars" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Evidence Table -->
+        <div class="mt-6 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-stone-100 text-stone-700">
+              <tr>
+                <th class="p-2.5">Rank</th>
+                <th class="p-2.5">Market</th>
+                <th class="p-2.5">2025 Imports</th>
+                <th class="p-2.5">5Y Growth</th>
+                <th class="p-2.5">Unit Value</th>
+                <th class="p-2.5">India Share</th>
+                <th class="p-2.5">Tariff (MacMap)</th>
+                <th class="p-2.5">Weighted Score</th>
+              </tr>
+            </thead>
+            <tbody id="marketTableBody" class="divide-y divide-stone-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: HOW MUCH -->
+    <section id="panel4" class="step-panel hidden grid md:grid-cols-2 gap-6">
+      <div class="card card-sun space-y-4">
+        <h2 class="text-xl font-bold">Bottom-up: what can we ship?</h2>
+        <div>
+          <div class="flex justify-between text-sm font-semibold mb-1"><span>Shipments per week (MT)</span><span id="volWkTxt">20 MT (1 FCL)</span></div>
+          <input type="range" id="volWk" min="5" max="60" step="1" value="20" oninput="recalcAll()" class="w-full" />
+        </div>
+        <div>
+          <div class="flex justify-between text-sm font-semibold mb-1"><span>Operating weeks per year</span><span id="volWksTxt">40 weeks</span></div>
+          <input type="range" id="volWks" min="10" max="52" step="1" value="40" oninput="recalcAll()" class="w-full" />
+        </div>
+        <div>
+          <div class="flex justify-between text-sm font-semibold mb-1"><span>Export selling price ($/MT)</span><span id="priceTxt">$7,910 / MT</span></div>
+          <input type="range" id="sellPrice" min="5500" max="11000" step="10" value="7910" oninput="recalcAll()" class="w-full" />
+          <div class="text-xs text-stone-600 mt-0.5">Default = $7,910/MT (India's actual 2025 Trade Map UV to USA)</div>
+        </div>
+        <div class="pt-3 border-t border-amber-200">
+          <div id="buEquation" class="text-sm text-stone-700">20 MT/wk &times; 40 weeks = 800 MT &times; $7,910 =</div>
+          <div id="buRevHuge" class="display text-4xl font-extrabold text-emerald-700 mt-1">$6,328,000</div>
+        </div>
+      </div>
+
+      <div class="card card-leaf flex flex-col justify-between space-y-4">
+        <div>
+          <h2 class="text-xl font-bold mb-2">Top-down: is that realistic?</h2>
+          <p id="tdContext" class="text-sm text-stone-700 mb-3">
+            United States imported <strong>50,994 MT</strong> ($377.93M) of HS 090411 in 2025. India currently supplies 2,412 MT (4.89% share).
+          </p>
+          <div class="text-sm text-stone-700">Our Year 1 plan as share of target market imports:</div>
+          <div id="tdShareHuge" class="display text-4xl font-extrabold text-emerald-700 my-2">1.57%</div>
+          <div class="w-full h-3.5 bg-emerald-200/60 rounded-full overflow-hidden">
+            <div id="tdMeter" class="h-full bg-emerald-700 rounded-full transition-all" style="width: 31%"></div>
+          </div>
+          <p id="tdVerdict" class="text-xs text-stone-700 mt-2">Realistic &amp; disciplined (under 5% of target market imports; 66.7% of 1,200 MT consortium capacity).</p>
+        </div>
+        <div class="p-3 rounded-lg bg-white/80 border border-emerald-200 text-xs text-stone-700 space-y-1">
+          <div class="flex justify-between"><span>Assumed Sourcing Capacity:</span><strong>1,200 MT / year</strong></div>
+          <div class="flex justify-between"><span>Capacity Utilization:</span><strong id="capUtilTxt">66.7% (Within Capacity)</strong></div>
+          <div class="flex justify-between"><span>Seasonality Window:</span><strong>Dec–Sep (avoiding peak monsoon)</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 5: MONEY & RISK -->
+    <section id="panel5" class="step-panel hidden space-y-6">
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="card space-y-3">
+          <h2 class="text-xl font-bold">Unit costs &amp; fixed overhead (Editable)</h2>
+          <div>
+            <div class="flex justify-between text-xs font-semibold"><span>Farm-gate raw pepper ($/MT)</span><span id="cRawTxt">$5,647</span></div>
+            <input type="range" id="cRaw" min="3500" max="7500" step="1" value="5647" oninput="recalcAll()" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold"><span>Cleaning, grading &amp; garbling ($/MT)</span><span id="cGradeTxt">$235</span></div>
+            <input type="range" id="cGrade" min="100" max="600" step="1" value="235" oninput="recalcAll()" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold"><span>Steam sterilization, EIC &amp; ASTA testing ($/MT)</span><span id="cSterTxt">$294</span></div>
+            <input type="range" id="cSter" min="100" max="700" step="1" value="294" oninput="recalcAll()" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold"><span>Packaging, inland &amp; ocean freight ($/MT)</span><span id="cFrtTxt">$329</span></div>
+            <input type="range" id="cFrt" min="150" max="900" step="1" value="329" oninput="recalcAll()" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold"><span>Shrinkage &amp; rejection buffer ($/MT)</span><span id="cBufTxt">$145</span></div>
+            <input type="range" id="cBuf" min="0" max="400" step="1" value="145" oninput="recalcAll()" class="w-full" />
+          </div>
+          <div class="pt-2 border-t border-stone-200">
+            <div class="flex justify-between text-xs font-semibold"><span>Total Year 1 Fixed Costs ($80K setup + recurring)</span><span id="fcTxt">$450,000</span></div>
+            <input type="range" id="fcInput" min="150000" max="800000" step="10000" value="450000" oninput="recalcAll()" class="w-full" />
+          </div>
+        </div>
+
+        <div class="card card-leaf flex flex-col justify-between">
+          <div>
+            <h2 class="text-xl font-bold mb-2">Margin, break-even &amp; scenario chart</h2>
+            <div id="marginEq" class="text-sm text-stone-700">Price $7,910 &minus; Variable Cost $6,650 = Contribution</div>
+            <div id="marginHuge" class="display text-3xl font-extrabold text-emerald-700 my-1">$1,260 / MT (15.9%)</div>
+            <div id="beEq" class="text-sm text-stone-700 mb-4">Break-even = $450,000 &divide; $1,260 = <strong>357 MT</strong> (44.6% of plan)</div>
+          </div>
+          <div class="h-52"><canvas id="finChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Stress Test Table -->
+      <div class="card overflow-x-auto">
+        <h2 class="text-lg font-bold mb-3">Stress Test: Base Case vs. Two Pessimistic Scenarios</h2>
+        <table class="w-full text-sm text-left">
+          <thead class="bg-stone-100 text-stone-700">
+            <tr>
+              <th class="p-2.5">Financial Line Item</th>
+              <th class="p-2.5">Base Case</th>
+              <th class="p-2.5">Pessimistic 1 (Price -10% &amp; Freight +$350/MT)</th>
+              <th class="p-2.5">Pessimistic 2 (Vol -30% &amp; Procurement +$450/MT)</th>
+            </tr>
+          </thead>
+          <tbody id="stressBody" class="divide-y divide-stone-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- STEP 6: CAN WE GET IN? -->
+    <section id="panel6" class="step-panel hidden space-y-6">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <button onclick="selectAccess('USA', this)" class="mk-btn active">United States (#1)</button>
+        <button onclick="selectAccess('Germany', this)" class="mk-btn">Germany (#2)</button>
+        <button onclick="selectAccess('UAE', this)" class="mk-btn">UAE (#3)</button>
+        <button onclick="selectAccess('China', this)" class="mk-btn">China (#4)</button>
+        <button onclick="selectAccess('Netherlands', this)" class="mk-btn">Netherlands (#5)</button>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div id="accessDetailCard" class="card space-y-3"></div>
+
+        <div class="card space-y-3">
+          <h2 class="text-xl font-bold">Border readiness checklist</h2>
+          <p class="text-xs text-stone-600">Tick each compliance gate completed; updates "Ready for border" on the top export label.</p>
+          <div id="checklistBox" class="divide-y divide-stone-200 text-sm"></div>
+          <div class="pt-2">
+            <div class="flex justify-between text-sm font-bold mb-1"><span>Readiness Progress</span><span id="readyPctTxt">0%</span></div>
+            <div class="w-full h-3 bg-stone-200 rounded-full overflow-hidden">
+              <div id="readyBar" class="h-full bg-emerald-700 transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-stone-200 bg-white py-4 px-5 text-xs text-stone-500">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between gap-2">
+      <span>Sources: ITC Trade Map (HS 090411 &amp; ALL, 2025 Direct Data) · ITC MacMap (2026 Tariffs &amp; NTMs) · US FDA / ASTA · Spices Board India</span>
+      <span>MBA Trade Analytics Assignment · Black Pepper Export Model</span>
+    </div>
+  </footer>
+
+  <script>
+    const markets = [
+      { id: "USA", name: "United States", val: 377929, qty: 50994, growth: 10, uv: 7411, share: 4.89, tariff: "0% MFN", indiaVal: 18476, indiaQty: 2412 },
+      { id: "Germany", name: "Germany", val: 192473, qty: 24299, growth: 11, uv: 7921, share: 3.95, tariff: "0% MFN", indiaVal: 7606, indiaQty: 886 },
+      { id: "UAE", name: "UAE", val: 146540, qty: 21668, growth: 10, uv: 6763, share: 1.89, tariff: "0% CEPA (5% MFN)", indiaVal: 2767, indiaQty: 456 },
+      { id: "China", name: "China", val: 50783, qty: 7094, growth: 4, uv: 7159, share: 0.25, tariff: "20% MFN", indiaVal: 128, indiaQty: 13 },
+      { id: "Netherlands", name: "Netherlands", val: 43657, qty: 5402, growth: 5, uv: 8082, share: 7.09, tariff: "0% MFN", indiaVal: 3095, indiaQty: 274 }
+    ];
+
+    const accessData = {
+      USA: {
+        title: "United States (Target Market #1 · NTLC 09041100)",
+        tariffs: "India: 0% MFN | Viet Nam: 0% MFN | Brazil: 0% MFN | Trade Remedies: None.",
+        ntms: "57 NTMs total (44 SPS, 11 TBT, 1 Ch C, 1 Ch E — MacMap/UNCTAD).",
+        top3: [
+          "FDA Import Alert 28-02 (SPS): Mandatory Salmonella clearance / EIC certificate or steam sterilization + LAAF lab testing.",
+          "Restricted Substances & MRLs (A220/B210, 11 measures): 21 CFR Parts 170/172/500 & EPA pesticide residue tolerances.",
+          "FSMA FSVP, Prior Notice & Labelling (A310/B310, 11 measures): FDA facility registration, importer verification, 8h sea Prior Notice."
+        ],
+        route: "Kochi / Idukki (Steam Sterilization) → Nhava Sheva (JNPT) → Port of New York/Newark (28–32 days sea FCL).",
+        risk: "High FDA port-detention risk if Salmonella/moisture (>12%) fails. Mitigation: Pre-shipment EIC/ASTA batch testing; Contingency: Pivot to Germany (#2).",
+        tone: "card-sun"
+      },
+      Germany: {
+        title: "Germany / EU (Contingency Market #2 · NTLC 0904110010)",
+        tariffs: "India: 0% MFN | Viet Nam: 0% MFN | Brazil: 0% MFN | Trade Remedies: None.",
+        ntms: "33 NTMs total (23 SPS, 8 TBT, 2 Ch E licensing — 2026 EU Access2Markets).",
+        top3: [
+          "EU Pesticide MRLs (A210, Reg EC 396/2005): Strict maximum residue limits enforced at Hamburg port.",
+          "Contaminants & Mycotoxins (A210, Reg EEC 315/93): Tight Ochratoxin A & aflatoxin limits on whole spices.",
+          "EU Food Labelling & Hygiene (B310/E125, Reg EU 1169/2011 & 852/2004): Full lot traceability and public-health import checks."
+        ],
+        route: "Kochi → Nhava Sheva (JNPT) → Port of Hamburg (24–28 days sea FCL).",
+        risk: "Strict EU pesticide MRL rejections. Mitigation: Residue-free Idukki sourcing & pre-shipment SGS/Eurofins test.",
+        tone: "card-sun"
+      },
+      UAE: {
+        title: "United Arab Emirates (#3 · NTLC 090411000000)",
+        tariffs: "MFN: 5% | India: 0% Preferential (India-UAE CEPA, 5% margin) | Viet Nam: 0% | Brazil: 5%.",
+        ntms: "110 NTMs total (98 SPS, 6 TBT, 3 Ch C, 3 Ch E — MacMap).",
+        top3: [
+          "ESMA / MoIAT Halal & Food Control (SPS/TBT): Arabic/English bilingual labelling and shelf-life rules.",
+          "Phytosanitary & Origin Certificates: Required at Jebel Ali Port to claim 0% India-UAE CEPA duty.",
+          "Moisture & Microbiological Testing: GCC standardization checks for spice imports."
+        ],
+        route: "Kochi / Cochin Port → Jebel Ali Port, Dubai (5–7 days sea FCL).",
+        risk: "Lower unit value ($6,763/MT) and intense Brazilian/Vietnamese price competition in re-export trade.",
+        tone: "card-sun"
+      },
+      China: {
+        title: "China (#4 · NTLC 0904110010 / 0904110090)",
+        tariffs: "India: 20% MFN (20% AVE) | Indonesia/Viet Nam benefit from ASEAN-China FTA (0%).",
+        ntms: "133 NTMs total (125 product-specific + 8 all goods — MacMap).",
+        top3: [
+          "GACC Facility Registration (Decree 248/249): Mandatory foreign food exporter registration with China Customs.",
+          "Phytosanitary Inspection & Quarantine (SPS): AQSIQ/GACC border clearance and pest screening.",
+          "Chinese GB Labelling & Food Additive Standards (TBT): Mandatory Chinese-language packaging compliance."
+        ],
+        route: "Kochi → Colombo transshipment → Port of Qingdao / Huangpu.",
+        risk: "20% MFN tariff puts India at a severe cost disadvantage vs. 0% ASEAN rivals (Indonesia & Viet Nam).",
+        tone: "card-red"
+      },
+      Netherlands: {
+        title: "Netherlands / EU (#5 · NTLC 0904110010)",
+        tariffs: "India: 0% MFN | Viet Nam: 0% MFN | Brazil: 0% MFN | Trade Remedies: None.",
+        ntms: "33 NTMs total (23 SPS, 8 TBT, 2 Ch E — 2026 EU Access2Markets).",
+        top3: [
+          "EU Pesticide MRLs (Reg EC 396/2005): Mandatory testing at Rotterdam entry.",
+          "Mycotoxin / Ochratoxin A Limits (Reg EEC 315/93): Strict microbiological & hygiene screening.",
+          "Traceability & Packaging (Reg EU 1169/2011): Rotterdam acts as intra-EU distribution hub into Germany/Nordics."
+        ],
+        route: "Kochi → JNPT → Port of Rotterdam (23–26 days sea FCL).",
+        risk: "High quality premium ($8,082/MT) and 7.09% India share, but smaller standalone volume (5,402 MT).",
+        tone: "card-sun"
+      }
+    };
+
+    const checklistItems = [
+      "IEC & Spices Board of India RCMC registration",
+      "US FDA Food Facility Registration (biennial renewal)",
+      "Steam sterilization facility slot booked (Kochi)",
+      "EIC & ASTA cleanliness / Salmonella pre-shipment lab",
+      "US Importer FSVP agreement & 8h Prior Notice workflow",
+      "Buyer forward supply contract (20 MT/wk FCL terms)",
+      "20-ft FCL sea freight slot (Kochi → JNPT → NY/Newark)",
+      "Marine cargo & FDA rejection contingency insurance"
+    ];
+
+    let activeMarket = markets[0];
+    let esiChartObj = null;
+    let finChartObj = null;
+
+    function init() {
+      const box = document.getElementById("checklistBox");
+      box.innerHTML = checklistItems.map((item, i) => `
+        <label class="flex items-center gap-3 py-2.5 cursor-pointer hover:bg-stone-50 px-1 rounded">
+          <input type="checkbox" class="w-4 h-4 accent-emerald-700 ready-chk" onchange="updateReadiness()" />
+          <span>${item}</span>
+        </label>
+      `).join("");
+      selectAccess("USA", document.querySelector(".mk-btn"));
+      renderEsiChart();
+      recalcAll();
+    }
+
+    function setStep(n) {
+      document.querySelectorAll(".step-panel").forEach(p => p.classList.add("hidden"));
+      document.querySelectorAll(".tab-pill").forEach(b => b.classList.remove("active"));
+      document.getElementById("panel" + n).classList.remove("hidden");
+      document.getElementById("tab" + n).classList.add("active");
+    }
+
+    function applyPreset(type, btn) {
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const presets = { base: [35, 25, 20, 20], size: [50, 20, 15, 15], growth: [20, 35, 30, 15] };
+      const [a, b, c, d] = presets[type];
+      document.getElementById("wSize").value = a;
+      document.getElementById("wGrowth").value = b;
+      document.getElementById("wUv").value = c;
+      document.getElementById("wShare").value = d;
+      recalcAll();
+    }
+
+    function selectAccess(key, btn) {
+      document.querySelectorAll(".mk-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const d = accessData[key];
+      const card = document.getElementById("accessDetailCard");
+      card.className = "card space-y-3 " + d.tone;
+      card.innerHTML = `
+        <h2 class="text-xl font-bold">${d.title}</h2>
+        <div class="text-sm"><strong>Tariffs (MacMap 2026):</strong> ${d.tariffs}</div>
+        <div class="text-sm"><strong>Non-Tariff Measures:</strong> ${d.ntms}</div>
+        <ul class="list-disc pl-5 text-sm space-y-1 text-stone-800">${d.top3.map(x => `<li>${x}</li>`).join("")}</ul>
+        <div class="text-sm pt-1"><strong>Logistics Route:</strong> ${d.route}</div>
+        <div class="p-3 rounded-lg bg-white/80 border border-stone-300 text-xs"><strong>Risk &amp; Mitigation:</strong> ${d.risk}</div>
+      `;
+    }
+
+    function updateReadiness() {
+      const chks = document.querySelectorAll(".ready-chk");
+      const done = Array.from(chks).filter(c => c.checked).length;
+      const pct = Math.round((done / chks.length) * 100);
+      document.getElementById("readyPctTxt").textContent = pct + "%";
+      document.getElementById("readyBar").style.width = pct + "%";
+      document.getElementById("lblReady").textContent = pct + "%";
+      popLabel();
+    }
+
+    function popLabel() {
+      const el = document.getElementById("exportLabel");
+      el.classList.add("pop");
+      setTimeout(() => el.classList.remove("pop"), 160);
+    }
+
+    function fmtMoney(v) {
+      const sign = v < 0 ? "-" : "";
+      const a = Math.abs(v);
+      if (a >= 1e6) return sign + "$" + (a / 1e6).toFixed(2) + "M";
+      if (a >= 1e3) return sign + "$" + Math.round(a / 1e3).toLocaleString() + "K";
+      return sign + "$" + Math.round(a);
+    }
+
+    function renderEsiChart() {
+      const ctx = document.getElementById("esiChart").getContext("2d");
+      esiChartObj = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Viet Nam", "Indonesia", "Brazil", "Sri Lanka", "Germany"],
+          datasets: [{
+            label: "Finger-Kreinin ESI vs India (%)",
+            data: [52.04, 31.55, 20.41, 15.19, 14.93],
+            backgroundColor: ["#d97706", "#f59e0b", "#fbbf24", "#d6d3d1", "#d6d3d1"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { max: 60, title: { display: true, text: "Export Similarity (%)" } } }
+        }
+      });
+    }
+
+    function recalcAll() {
+      // Step 2: RCA
+      const rp = +document.getElementById("rcaProd").value;
+      const ra = +document.getElementById("rcaAll").value;
+      document.getElementById("rcaProdVal").textContent = rp.toFixed(2) + "%";
+      document.getElementById("rcaAllVal").textContent = ra.toFixed(2) + "%";
+      const rca = rp / ra;
+      document.getElementById("rcaResult").textContent = `${rca.toFixed(2)} (${rca >= 1 ? "Edge" : "No Edge"})`;
+      document.getElementById("rcaResult").className = "display text-2xl font-extrabold " + (rca >= 1 ? "text-emerald-700" : "text-red-700");
+
+      // Step 3: Scorecard
+      const ws = +document.getElementById("wSize").value;
+      const wg = +document.getElementById("wGrowth").value;
+      const wu = +document.getElementById("wUv").value;
+      const wsh = +document.getElementById("wShare").value;
+      const wTot = (ws + wg + wu + wsh) || 1;
+      document.getElementById("wSizeTxt").textContent = Math.round((ws / wTot) * 100) + "%";
+      document.getElementById("wGrowthTxt").textContent = Math.round((wg / wTot) * 100) + "%";
+      document.getElementById("wUvTxt").textContent = Math.round((wu / wTot) * 100) + "%";
+      document.getElementById("wShareTxt").textContent = Math.round((wsh / wTot) * 100) + "%";
+
+      const vals = markets.map(m => m.val), grs = markets.map(m => m.growth), uvs = markets.map(m => m.uv), shs = markets.map(m => m.share);
+      const norm = (v, arr) => ((v - Math.min(...arr)) / (Math.max(...arr) - Math.min(...arr))) * 100;
+
+      const scored = markets.map(m => {
+        const s = (norm(m.val, vals) * ws + norm(m.growth, grs) * wg + norm(m.uv, uvs) * wu + norm(m.share, shs) * wsh) / wTot;
+        return { ...m, score: s };
+      }).sort((a, b) => b.score - a.score);
+
+      activeMarket = scored[0];
+      document.getElementById("winHeadline").textContent = `${activeMarket.name} ranks #1 with ${activeMarket.score.toFixed(1)} / 100`;
+      document.getElementById("lblMarket").textContent = activeMarket.name;
+
+      document.getElementById("scoreBars").innerHTML = scored.map((m, i) => `
+        <div class="grid grid-cols-12 items-center gap-2 text-sm">
+          <div class="col-span-3 font-semibold truncate">${m.name}</div>
+          <div class="col-span-7 bg-stone-100 rounded-md h-5 overflow-hidden">
+            <div class="h-full rounded-md ${i === 0 ? "bg-emerald-700" : "bg-amber-400"}" style="width: ${m.score.toFixed(1)}%"></div>
+          </div>
+          <div class="col-span-2 text-right font-bold">${m.score.toFixed(1)}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("marketTableBody").innerHTML = scored.map((m, i) => `
+        <tr class="${i === 0 ? "bg-emerald-50 font-semibold" : ""}">
+          <td class="p-2.5">#${i + 1}</td>
+          <td class="p-2.5">${m.name}</td>
+          <td class="p-2.5">$${(m.val / 1000).toFixed(1)}M</td>
+          <td class="p-2.5">${m.growth}%</td>
+          <td class="p-2.5">$${m.uv.toLocaleString()}</td>
+          <td class="p-2.5">${m.share}%</td>
+          <td class="p-2.5">${m.tariff}</td>
+          <td class="p-2.5">${m.score.toFixed(1)}</td>
+        </tr>
+      `).join("");
+
+      // Step 4: Volume & Price
+      const vwk = +document.getElementById("volWk").value;
+      const wks = +document.getElementById("volWks").value;
+      const price = +document.getElementById("sellPrice").value;
+      const vol = vwk * wks;
+      const rev = vol * price;
+      const prem = ((price - 7085) / 7085) * 100;
+
+      document.getElementById("volWkTxt").textContent = `${vwk} MT (${(vwk / 20).toFixed(1)} FCL)`;
+      document.getElementById("volWksTxt").textContent = `${wks} weeks`;
+      document.getElementById("priceTxt").textContent = `$${price.toLocaleString()} / MT`;
+      document.getElementById("edgePriceRead").textContent = `$${price.toLocaleString()}/MT`;
+      document.getElementById("edgePremHuge").textContent = `${prem >= 0 ? "+" : ""}${prem.toFixed(1)}%`;
+      document.getElementById("lblEdge").textContent = `${rca.toFixed(2)} · ${prem >= 0 ? "+" : ""}${prem.toFixed(1)}%`;
+      document.getElementById("buEquation").textContent = `${vwk} MT/wk × ${wks} weeks = ${vol.toLocaleString()} MT × $${price.toLocaleString()} =`;
+      document.getElementById("buRevHuge").textContent = "$" + rev.toLocaleString();
+
+      const mShare = (vol / activeMarket.qty) * 100;
+      const capPct = (vol / 1200) * 100;
+      document.getElementById("tdContext").innerHTML = `${activeMarket.name} imported <strong>${activeMarket.qty.toLocaleString()} MT</strong> ($${(activeMarket.val / 1000).toFixed(2)}M) of HS 090411 in 2025. India currently supplies ${activeMarket.indiaQty.toLocaleString()} MT (${activeMarket.share}%).`;
+      document.getElementById("tdShareHuge").textContent = mShare.toFixed(2) + "%";
+      document.getElementById("tdMeter").style.width = Math.min(mShare * 10, 100) + "%";
+      document.getElementById("tdVerdict").textContent = `${mShare <= 5 ? "Realistic & disciplined" : "Aggressive market share"} (${mShare.toFixed(2)}% of ${activeMarket.name} imports; ${capPct.toFixed(1)}% of 1,200 MT capacity).`;
+      document.getElementById("capUtilTxt").textContent = `${capPct.toFixed(1)}% (${vol <= 1200 ? "Within Capacity" : "Exceeds Capacity"})`;
+      document.getElementById("capUtilTxt").className = vol <= 1200 ? "text-emerald-700 font-bold" : "text-red-700 font-bold";
+
+      // Step 5: Costs & Financials
+      const cRaw = +document.getElementById("cRaw").value;
+      const cGrade = +document.getElementById("cGrade").value;
+      const cSter = +document.getElementById("cSter").value;
+      const cFrt = +document.getElementById("cFrt").value;
+      const cBuf = +document.getElementById("cBuf").value;
+      const fc = +document.getElementById("fcInput").value;
+      const vc = cRaw + cGrade + cSter + cFrt + cBuf;
+
+      document.getElementById("cRawTxt").textContent = "$" + cRaw.toLocaleString();
+      document.getElementById("cGradeTxt").textContent = "$" + cGrade;
+      document.getElementById("cSterTxt").textContent = "$" + cSter;
+      document.getElementById("cFrtTxt").textContent = "$" + cFrt;
+      document.getElementById("cBufTxt").textContent = "$" + cBuf;
+      document.getElementById("fcTxt").textContent = "$" + fc.toLocaleString();
+
+      const runCase = (v, p, vcost) => {
+        const r = v * p, tvc = v * vcost, contrib = r - tvc, prof = contrib - fc;
+        const be = (p - vcost) > 0 ? fc / (p - vcost) : Infinity;
+        return { v, p, vcost, r, tvc, contrib, prof, be };
+      };
+
+      const base = runCase(vol, price, vc);
+      const p1 = runCase(vol, Math.round(price * 0.9), vc + 350);
+      const p2 = runCase(Math.round(vol * 0.7), price, vc + 450);
+      const worst = Math.min(p1.prof, p2.prof);
+
+      document.getElementById("marginEq").textContent = `Price $${price.toLocaleString()} − Variable Cost $${vc.toLocaleString()} = Contribution`;
+      const mPct = (price - vc) / price * 100;
+      document.getElementById("marginHuge").textContent = `$${(price - vc).toLocaleString()} / MT (${mPct.toFixed(1)}%)`;
+      document.getElementById("marginHuge").className = "display text-3xl font-extrabold my-1 " + ((price - vc) > 0 ? "text-emerald-700" : "text-red-700");
+      document.getElementById("beEq").innerHTML = isFinite(base.be)
+        ? `Break-even = $${fc.toLocaleString()} ÷ $${(price - vc).toLocaleString()} = <strong>${Math.round(base.be).toLocaleString()} MT</strong> (${Math.round((base.be / vol) * 100)}% of plan)`
+        : `Break-even = <strong>never (contribution ≤ 0)</strong>`;
+
+      document.getElementById("stressBody").innerHTML = `
+        <tr><td class="p-2.5">Volume (MT)</td><td class="p-2.5">${base.v}</td><td class="p-2.5">${p1.v}</td><td class="p-2.5">${p2.v}</td></tr>
+        <tr><td class="p-2.5">Selling Price ($/MT)</td><td class="p-2.5">$${base.p.toLocaleString()}</td><td class="p-2.5">$${p1.p.toLocaleString()}</td><td class="p-2.5">$${p2.p.toLocaleString()}</td></tr>
+        <tr><td class="p-2.5">Variable Cost ($/MT)</td><td class="p-2.5">$${base.vcost.toLocaleString()}</td><td class="p-2.5">$${p1.vcost.toLocaleString()}</td><td class="p-2.5">$${p2.vcost.toLocaleString()}</td></tr>
+        <tr><td class="p-2.5">Annual Revenue</td><td class="p-2.5">${fmtMoney(base.r)}</td><td class="p-2.5">${fmtMoney(p1.r)}</td><td class="p-2.5">${fmtMoney(p2.r)}</td></tr>
+        <tr><td class="p-2.5">Contribution Margin</td><td class="p-2.5">${fmtMoney(base.contrib)}</td><td class="p-2.5">${fmtMoney(p1.contrib)}</td><td class="p-2.5">${fmtMoney(p2.contrib)}</td></tr>
+        <tr><td class="p-2.5">Fixed Costs</td><td class="p-2.5">${fmtMoney(fc)}</td><td class="p-2.5">${fmtMoney(fc)}</td><td class="p-2.5">${fmtMoney(fc)}</td></tr>
+        <tr class="font-bold bg-stone-50">
+          <td class="p-2.5">Operating Profit</td>
+          <td class="p-2.5 ${base.prof >= 0 ? "text-emerald-700" : "text-red-700"}">${fmtMoney(base.prof)}</td>
+          <td class="p-2.5 ${p1.prof >= 0 ? "text-emerald-700" : "text-red-700"}">${fmtMoney(p1.prof)}</td>
+          <td class="p-2.5 ${p2.prof >= 0 ? "text-emerald-700" : "text-red-700"}">${fmtMoney(p2.prof)}</td>
+        </tr>
+      `;
+
+      // Update Label KPIs
+      document.getElementById("lblVol").textContent = vol.toLocaleString() + " MT";
+      document.getElementById("lblRev").textContent = fmtMoney(base.r);
+      document.getElementById("lblVC").textContent = fmtMoney(base.tvc);
+      document.getElementById("lblFC").textContent = fmtMoney(fc);
+      document.getElementById("lblProfit").textContent = (base.prof >= 0 ? "+" : "") + fmtMoney(base.prof);
+      document.getElementById("lblProfit").className = "text-2xl font-extrabold mt-0.5 " + (base.prof >= 0 ? "text-emerald-700" : "text-red-700");
+      document.getElementById("lblBE").textContent = isFinite(base.be) ? Math.round(base.be).toLocaleString() + " MT" : "Never";
+      document.getElementById("lblWorst").textContent = (worst >= 0 ? "+" : "") + fmtMoney(worst);
+      document.getElementById("lblWorst").className = "text-base font-extrabold mt-0.5 " + (worst >= 0 ? "text-emerald-700" : "text-red-700");
+
+      const viab = document.getElementById("lblViability");
+      const profTxt = base.prof >= 0 ? "Profitable" : "Loss-Making";
+      const capTxt = vol <= 1200 ? `Within Capacity (${capPct.toFixed(1)}% of 1,200 MT)` : `Over Capacity (${capPct.toFixed(1)}%)`;
+      viab.textContent = `Status: ${profTxt} & ${capTxt}`;
+      viab.className = "font-bold " + (base.prof >= 0 && vol <= 1200 ? "text-emerald-700" : "text-red-700");
+
+      // Update Financial Chart
+      const ctx = document.getElementById("finChart").getContext("2d");
+      if (finChartObj) finChartObj.destroy();
+      finChartObj = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Base Case", "Pessimistic 1", "Pessimistic 2"],
+          datasets: [
+            { label: "Revenue ($)", data: [base.r, p1.r, p2.r], backgroundColor: "#93c5fd", borderRadius: 4 },
+            { label: "Operating Profit ($)", data: [base.prof, p1.prof, p2.prof], backgroundColor: [base.prof >= 0 ? "#15803d" : "#b91c1c", p1.prof >= 0 ? "#15803d" : "#b91c1c", p2.prof >= 0 ? "#15803d" : "#b91c1c"], borderRadius: 4 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+      });
+      popLabel();
+    }
+
+    function resetPlan() {
+      document.getElementById("rcaProd").value = 2.34;
+      document.getElementById("rcaAll").value = 1.75;
+      document.getElementById("wSize").value = 35;
+      document.getElementById("wGrowth").value = 25;
+      document.getElementById("wUv").value = 20;
+      document.getElementById("wShare").value = 20;
+      document.querySelectorAll(".preset-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+      document.getElementById("volWk").value = 20;
+      document.getElementById("volWks").value = 40;
+      document.getElementById("sellPrice").value = 7910;
+      document.getElementById("cRaw").value = 5647;
+      document.getElementById("cGrade").value = 235;
+      document.getElementById("cSter").value = 294;
+      document.getElementById("cFrt").value = 329;
+      document.getElementById("cBuf").value = 145;
+      document.getElementById("fcInput").value = 450000;
+      document.querySelectorAll(".ready-chk").forEach(c => c.checked = false);
+      updateReadiness();
+      recalcAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
